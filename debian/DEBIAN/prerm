@@ -1,0 +1,7 @@
+#!/bin/bash
+set -e
+
+echo "[WEIS] Menghentikan WEIS service..."
+systemctl stop weis.service  2>/dev/null || true
+systemctl disable weis.service 2>/dev/null || true
+echo "  ✓ WEIS service dihentikan"

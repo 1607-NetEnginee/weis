@@ -1,0 +1,80 @@
+# WEIS Configuration File
+# ========================
+# Simpan di: ~/.weis/config.yaml
+# Proteksi file: chmod 600 ~/.weis/config.yaml
+#
+# CATATAN KEAMANAN:
+# - Password bisa dienkripsi menggunakan: weis config encrypt-password <password>
+# - Hasilnya berformat: ENC:base64...
+# - Encryption key disimpan di ~/.weis/.key (auto-generated)
+
+# ── Routers ──────────────────────────────────────────────────────────────────
+routers:
+  - host: 192.168.1.1
+    name: ROUTER-GEDUNG-A
+    building: GEDUNG-A
+    username: weis-readonly
+    password: "ENC:gAAAAAB..."   # enkripsi via: weis config encrypt-password <pass>
+    port: 8728
+    ssl: false
+
+  - host: 192.168.2.1
+    name: ROUTER-GEDUNG-B
+    building: GEDUNG-B
+    username: weis-readonly
+    password: "ENC:gAAAAAB..."
+    port: 8728
+    ssl: false
+
+  - host: 192.168.3.1
+    name: ROUTER-GEDUNG-C
+    building: GEDUNG-C
+    username: weis-readonly
+    password: "ENC:gAAAAAB..."
+
+  # Tambah hingga 12 gedung sesuai topologi
+  # - host: 192.168.X.1
+  #   name: ROUTER-GEDUNG-X
+  #   building: GEDUNG-X
+  #   username: weis-readonly
+  #   password: "ENC:..."
+
+# ── Database ─────────────────────────────────────────────────────────────────
+database:
+  path: ~/.weis/weis.db
+  # Untuk PostgreSQL (opsional):
+  # type: postgresql
+  # dsn: postgresql://user:pass@localhost:5432/weis
+
+# ── Telegram Bot ─────────────────────────────────────────────────────────────
+telegram:
+  token: ""          # Dari @BotFather
+  chat_id: ""        # Chat ID engineer atau group
+
+# ── Alert Thresholds ─────────────────────────────────────────────────────────
+thresholds:
+  rssi_poor: -75           # dBm — batas signal dianggap buruk
+  retry_critical: 35       # % — retransmit kritis
+  airtime_saturated: 90    # % — airtime habis
+  ap_overload: 25          # jumlah client — AP dianggap overload
+
+# ── Performance ──────────────────────────────────────────────────────────────
+performance:
+  concurrency: 12          # Max concurrent router connections
+  timeout: 15              # API query timeout (detik)
+  refresh_interval: 30     # Dashboard refresh interval (detik)
+
+# ── Logging ──────────────────────────────────────────────────────────────────
+logging:
+  level: WARNING           # DEBUG | INFO | WARNING | ERROR
+  file: ~/.weis/weis.log   # null = stdout only
+
+# ── VPN ──────────────────────────────────────────────────────────────────────
+vpn:
+  interface: wg0           # WireGuard interface
+  # WEIS otomatis prefer traffic via VPN interface ini
+
+# ── Roaming Analysis ─────────────────────────────────────────────────────────
+roaming:
+  sticky_client_threshold: -72   # dBm — RSSI yang dianggap "harusnya sudah roam"
+  roaming_gap_threshold: 10      # dB — perbedaan RSSI untuk trigger sticky detection

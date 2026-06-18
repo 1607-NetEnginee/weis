@@ -1,0 +1,68 @@
+#!/bin/bash
+set -e
+
+CYAN='\033[0;36m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+log()  { echo -e "${CYAN}[WEIS]${NC} $1"; }
+ok()   { echo -e "${GREEN}  ✓${NC} $1"; }
+
+log "=== Konfigurasi WEIS ==="
+
+# 1. Buat Python Virtual Environment di /opt/weis
+if [ ! -d "/opt/weis/venv" ]; then
+    log "Membuat Python virtual environment..."
+    python3 -m venv /opt/weis/venv
+fi
+ok "Virtual environment siap"
+
+# 2. Upgrade pip dan install WEIS beserta semua dependensinya
+log "Install dependensi Python (ini bisa memakan beberapa menit)..."
+/opt/weis/venv/bin/pip install --upgrade pip wheel setuptools -q
+/opt/weis/venv/bin/pip install /opt/weis/ -q
+ok "WEIS dan dependensi terinstall"
+
+# 3. Buat symlink agar perintah 'weis' bisa dipanggil dari mana saja
+ln -sf /opt/weis/venv/bin/weis /usr/local/bin/weis
+ok "CLI command 'weis' terdaftar di /usr/local/bin/"
+
+# 4. Buat direktori config user (jika belum ada)
+REAL_USER="${SUDO_USER:-$USER}"
+if [ "$REAL_USER" != "root" ]; then
+    USER_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6)
+    WEIS_HOME="$USER_HOME/.weis"
+    mkdir -p "$WEIS_HOME"/{logs,snapshots,cache,reports}
+    # Salin config example jika config asli belum ada
+    if [ ! -f "$WEIS_HOME/config.yaml" ]; then
+        cp /opt/weis/weis/config/config.example.yaml "$WEIS_HOME/config.yaml"
+        chmod 600 "$WEIS_HOME/config.yaml"
+        ok "Config template disalin ke $WEIS_HOME/config.yaml"
+    fi
+    chown -R "$REAL_USER:$REAL_USER" "$WEIS_HOME"
+fi
+
+# 5. Daftarkan dan aktifkan background service (systemd)
+if [ -f "/lib/systemd/system/weis.service" ]; then
+    systemctl daemon-reload
+    systemctl enable weis.service
+    ok "WEIS systemd service diaktifkan (auto-start saat reboot)"
+fi
+
+echo ""
+echo -e "${GREEN}╔══════════════════════════════════════════════════╗${NC}"
+echo -e "${GREEN}║        WEIS berhasil diinstall! 🎉               ║${NC}"
+echo -e "${GREEN}╚══════════════════════════════════════════════════╝${NC}"
+echo ""
+echo "  1. Edit konfigurasi:"
+echo "     nano ~/.weis/config.yaml"
+echo ""
+echo "  2. Enkripsi password MikroTik:"
+echo "     weis config encrypt-password <password>"
+echo ""
+echo "  3. Mulai monitoring:"
+echo "     sudo systemctl start weis"
+echo ""
+echo "  4. Cek status:"
+echo "     sudo systemctl status weis"
+echo ""

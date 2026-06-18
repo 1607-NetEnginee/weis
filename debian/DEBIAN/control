@@ -1,0 +1,10 @@
+Package: weis
+Version: 1.0.0
+Architecture: all
+Maintainer: WEIS Team <admin@weis.local>
+Depends: python3.12, python3.12-venv, python3.12-dev, python3-pip, build-essential, libssl-dev, libffi-dev, libjpeg-dev, libpango-1.0-0, libharfbuzz0b, libfontconfig1, iproute2, iputils-ping, net-tools, sqlite3, git
+Section: utils
+Priority: optional
+Description: WiFi Experience Intelligence System for MikroTik CAPsMan.
+ Monitors Wi-Fi clients, performs automated root-cause analysis,
+ and sends Telegram alerts. Supports multi-building topologies.

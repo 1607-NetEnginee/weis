@@ -1,0 +1,23 @@
+[Unit]
+Description=WEIS - WiFi Experience Intelligence System Daemon
+Documentation=https://github.com/YOUR_USERNAME/weis
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/weis
+ExecStart=/opt/weis/venv/bin/weis monitor
+Restart=on-failure
+RestartSec=15
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=weis
+
+# Batasi resource agar tidak membebani server
+MemoryMax=512M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

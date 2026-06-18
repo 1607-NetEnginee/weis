@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+
+echo "[WEIS] Membersihkan sisa berkas WEIS..."
+rm -f /usr/local/bin/weis
+rm -rf /opt/weis/venv
+systemctl daemon-reload 2>/dev/null || true
+echo "  ✓ Pembersihan selesai"
+echo "  ℹ Config user di ~/.weis/ TIDAK dihapus (data Anda aman)"
+echo "    Hapus manual jika diperlukan: rm -rf ~/.weis/"
